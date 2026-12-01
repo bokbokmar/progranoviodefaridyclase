@@ -91,7 +91,7 @@ public class Enemy : MonoBehaviour, ITargetable
     {
         // Evita regresar dos veces al pool (por ejemplo si dos flechas pegan a la vez)
         if (!alive) return;
-
+        FindAnyObjectByType<PlayfabHandler>().squadsDefeated += 1;
         alive = false;
         AliveCount--;
         releaseAction(this);

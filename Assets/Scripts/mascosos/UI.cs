@@ -1,5 +1,9 @@
+using NUnit.Framework;
+using PlayFab.ProgressionModels;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using System.Collections.Generic;
 
 public class UI : MonoBehaviour
 {
@@ -12,6 +16,11 @@ public class UI : MonoBehaviour
     [SerializeField] private UnityEvent MortarTowerButton;
     [SerializeField] private UnityEvent SellTowerButton;
     [SerializeField] private GameObject joystickParent;
+
+    [Header("Leaderboard")]
+    [SerializeField] private GameObject leaderboard;
+    [SerializeField] private GameObject scoreEntryPrefab;
+    [SerializeField] private GameObject scoreEntryParent;
 
     public void TowerSelectionMenu()
     {
@@ -60,6 +69,25 @@ public class UI : MonoBehaviour
         SellTowerButton.Invoke();
     }
 
+    public void OpenLeaderboard()
+    {
+        FindAnyObjectByType<PlayfabHandler>().UpdateScore();
+        FindAnyObjectByType<PlayfabHandler>().GetLeaderboard();
+    }
+
+    public void UpdateLeaderboard(List<EntityLeaderboardEntry> entries)
+    {
+        leaderboard.SetActive(true);
+
+        foreach (EntityLeaderboardEntry entry in entries)
+        {
+            GameObject entryObject = Instantiate(scoreEntryPrefab, scoreEntryParent.transform);
+
+            entryObject.transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = entry.Rank.ToString();
+            entryObject.transform.GetChild(2).GetComponent<TextMeshProUGUI>().text = entry.Entity.Id.ToString();
+            entryObject.transform.GetChild(3).GetComponent<TextMeshProUGUI>().text = entry.Scores[0].ToString();
+        }
+    }
     private void Awake()
     {
         //if (SystemInfo.deviceType == DeviceType.Desktop)

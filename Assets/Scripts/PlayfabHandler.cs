@@ -1,8 +1,11 @@
 using PlayFab;
 using PlayFab.ClientModels;
+using PlayFab.ProgressionModels;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using StatisticUpdate = PlayFab.ProgressionModels.StatisticUpdate;
 
 public class PlayfabHandler : MonoBehaviour
 {
@@ -20,6 +23,11 @@ public class PlayfabHandler : MonoBehaviour
     [Header("Events")]
     [SerializeField] private UnityEvent onRegisterSuccess;
     [SerializeField] private UnityEvent onLoginSuccess;
+    [SerializeField] private UnityEvent<List<EntityLeaderboardEntry>> onLeaderboardResponse;
+
+    [Header("Statistics")]
+    public int squadsDefeated;
+
     private void Awake()
     {
         PlayFabSettings.TitleId = titleID;
@@ -70,4 +78,45 @@ public class PlayfabHandler : MonoBehaviour
 
         PlayFabClientAPI.LoginWithPlayFab(request, LoginSuccess, PlayfabError);
     }
+
+    public void UpdateScore()
+    {
+        UpdateStatisticsRequest request = new UpdateStatisticsRequest
+        {
+
+            Statistics = new List<StatisticUpdate>
+            {
+                new StatisticUpdate
+                {
+                    Name = "SquadsDefeated",
+                    Scores = new List<string>
+                    {
+                        squadsDefeated.ToString()
+                    },
+                }
+            }
+        };
+        PlayFabProgressionAPI.UpdateStatistics(request, UpdateScoreResponse, PlayfabError);
+    }
+    public void GetLeaderboard()
+    {
+        GetEntityLeaderboardRequest request = new GetEntityLeaderboardRequest
+        {
+            LeaderboardName = "SquadsDefeatedLeaderboard",
+            PageSize = 5,
+            StartingPosition = 1,
+
+        };
+
+        PlayFabProgressionAPI.GetLeaderboard(request, GetLeaderboardResponse, PlayfabError);
+    }
+    public void GetLeaderboardResponse(GetEntityLeaderboardResponse response)
+    {
+        onLeaderboardResponse.Invoke(response.Rankings);
+    }
+    public void UpdateScoreResponse(UpdateStatisticsResponse response)
+    {
+
+    }
 }
+
