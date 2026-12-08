@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 public class CameraController : MonoBehaviour
 {
     [SerializeField] private Transform cameraPivot;
-    [SerializeField] private Transform camera;
+    [SerializeField] private new Transform camera;
     [SerializeField] private float speed;
     private InputAction stickMovement;
 

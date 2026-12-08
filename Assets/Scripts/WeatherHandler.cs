@@ -25,28 +25,37 @@ public class WeatherHandler : MonoBehaviour
     }
 
     [SerializeField] private GameObject Panel;
-    public void MexicoSelected()
+    // static: conservan su valor al recargar la escena (reiniciar)
+    private static bool hasLocation;
+    private static float savedLatitude;
+    private static float savedLongitude;
+
+    private IEnumerator Start()
     {
-        latitude = 23.634501f; longitude = -102.552784f;
+        if (!hasLocation) yield break;
+
+        // Esperar un frame para que primero se ejecute el login automatico
+        yield return null;
+        SelectLocation(savedLatitude, savedLongitude);
+    }
+
+    public void MexicoSelected() => SelectLocation(23.634501f, -102.552784f);
+    public void ReinoUnidoSelected() => SelectLocation(55.378051f, -3.435973f);
+    public void ChinaSelected() => SelectLocation(35.86166f, 104.195397f);
+
+    private void SelectLocation(float newLatitude, float newLongitude)
+    {
+        latitude = savedLatitude = newLatitude;
+        longitude = savedLongitude = newLongitude;
+        hasLocation = true;
+
         url = $"https://api.openweathermap.org/data/4.0/onecall/current?lat={latitude}&lon={longitude}&appid={key}&units={units}";
         StartCoroutine(RetrieveWeather());
+
         Panel.SetActive(false);
-        
+        GameManager.Instance.StartGame();
     }
-    public void ReinoUnidoSelected()
-    {
-        latitude = 55.378051f; longitude = -3.435973f;
-        Panel.SetActive(false);
-        url = $"https://api.openweathermap.org/data/4.0/onecall/current?lat={latitude}&lon={longitude}&appid={key}&units={units}";
-        StartCoroutine(RetrieveWeather());
-    }
-    public void ChinaSelected()
-    {
-        latitude = 35.86166f; longitude = 104.195397f;
-        Panel.SetActive(false);
-        url = $"https://api.openweathermap.org/data/4.0/onecall/current?lat={latitude}&lon={longitude}&appid={key}&units={units}";
-        StartCoroutine(RetrieveWeather());
-    }
+
     private IEnumerator RetrieveWeather()
     {
         UnityWebRequest request = new UnityWebRequest(url);

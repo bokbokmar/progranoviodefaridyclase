@@ -1,9 +1,10 @@
 using NUnit.Framework;
 using PlayFab.ProgressionModels;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
-using System.Collections.Generic;
+using UnityEngine.SceneManagement;
 
 public class UI : MonoBehaviour
 {
@@ -46,6 +47,12 @@ public class UI : MonoBehaviour
     {
         constructionMenu.SetActive(false);
         upgradeMenu.SetActive(false);
+    }
+
+    public void Restart()
+    {
+        
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
 

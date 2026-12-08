@@ -11,17 +11,31 @@ public class GameManager : MonoBehaviour
     public UnityEvent<int> onLivesChanged;
     public UnityEvent onGameOver;
 
+    // Paneles de menu (registro, login, ubicacion): se cierran al entrar al juego
+    [SerializeField] private GameObject[] menuPanels;
+
     public int Lives => lives;
 
     private void Awake()
     {
         Instance = this;
-        Time.timeScale = 1f;
+        Time.timeScale = 0f;   // el juego inicia detenido mientras se esta en el menu
     }
 
     private void Start()
     {
         onLivesChanged.Invoke(lives);
+    }
+
+    // Cierra los menus y despausa el juego
+    public void StartGame()
+    {
+        foreach (GameObject panel in menuPanels)
+        {
+            if (panel != null) panel.SetActive(false);
+        }
+
+        Time.timeScale = 1f;
     }
 
     public void LoseLife(int amount)

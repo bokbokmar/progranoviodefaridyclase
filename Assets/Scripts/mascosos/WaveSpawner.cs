@@ -12,8 +12,12 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private UnityEvent<int> onWaveStarted;
     [SerializeField] private UnityEvent onAllWavesCompleted;
 
+    // Oleada actual (0 = todavia no empieza). La lee el HUD
+    public int CurrentWave { get; private set; }
+
     private void Awake()
     {
+       
         Enemy.AliveCount = 0;
     }
 
@@ -26,7 +30,8 @@ public class WaveSpawner : MonoBehaviour
             WaveData wave = database.waves[w];
 
             yield return new WaitForSeconds(wave.timeBeforeWave);
-            onWaveStarted.Invoke(w + 1);
+            CurrentWave = w + 1;
+            onWaveStarted.Invoke(CurrentWave);
 
             foreach (WaveGroup group in wave.groups)
             {

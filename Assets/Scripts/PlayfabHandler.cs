@@ -5,13 +5,13 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SocialPlatforms;
 using StatisticUpdate = PlayFab.ProgressionModels.StatisticUpdate;
 
 public class PlayfabHandler : MonoBehaviour
 {
     [Header("Info")]
     [SerializeField] private string titleID;
-    [SerializeField] private string secretKey;
     [Header("Registration")]
     [SerializeField] private TMP_InputField usernameField;
     [SerializeField] private TMP_InputField emailField;
@@ -30,8 +30,17 @@ public class PlayfabHandler : MonoBehaviour
 
     private void Awake()
     {
+       
         PlayFabSettings.TitleId = titleID;
-        PlayFabSettings.DeveloperSecretKey = secretKey;
+    }
+
+    private void Start()
+    {
+        // La sesion de PlayFab es estatica y sobrevive al recargar la escena
+        if (PlayFabClientAPI.IsClientLoggedIn())
+        {
+            onLoginSuccess.Invoke();
+        }
     }
 
     public void RegisterUser()
@@ -60,6 +69,7 @@ public class PlayfabHandler : MonoBehaviour
     public void LoginSuccess(LoginResult result)
     {
         onLoginSuccess.Invoke();
+       
     }
 
     public void PlayfabError(PlayFabError error)

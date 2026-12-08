@@ -17,6 +17,7 @@ public class SelectionManager : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f) return;   // juego en pausa (menu o game over)
         if (!Input.GetMouseButtonDown(0)) return;
 
         // NUEVO: ignorar clicks que caen sobre botones/paneles de UI
